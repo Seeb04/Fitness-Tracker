@@ -1,6 +1,6 @@
 from http.server import BaseHTTPRequestHandler
 import json
-from ._db import get_db_connection
+from ..database.connection import get_db_connection
 
 class handler(BaseHTTPRequestHandler):
     def do_POST(self):

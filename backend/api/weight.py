@@ -1,7 +1,7 @@
 from http.server import BaseHTTPRequestHandler
 import json
 from urllib.parse import urlparse, parse_qs
-from ._db import get_db_connection
+from ..database.connection import get_db_connection
 
 class handler(BaseHTTPRequestHandler):
     def do_GET(self):
@@ -38,23 +38,18 @@ class handler(BaseHTTPRequestHandler):
             payload = json.loads(self.rfile.read(content_length).decode('utf-8'))
             user_id = payload.get('user_id', 1)
 
-            # Edge casing: Prevent negative values
             if float(payload['weight']) < 0:
                 return self.send_json_response(400, {"status": "error", "message": "Weight cannot be negative"})
 
             connection = get_db_connection()
             cursor = connection.cursor()
 
-            # Check if a weight entry already exists for this user and date
             cursor.execute("SELECT 1 FROM WeightLogs WHERE UserID = %s AND LogDate = %s", (user_id, payload['date']))
             if cursor.fetchone():
-                # Update existing record
                 cursor.execute("UPDATE WeightLogs SET WeightKG = %s WHERE UserID = %s AND LogDate = %s", (payload['weight'], user_id, payload['date']))
             else:
-                # Insert new record
                 cursor.execute("INSERT INTO WeightLogs (UserID, LogDate, WeightKG) VALUES (%s, %s, %s)", (user_id, payload['date'], payload['weight']))
 
-            # Sync the new weight to the main Users table
             cursor.execute("UPDATE Users SET WeightKG = %s WHERE UserID = %s", (payload['weight'], user_id))
             
             connection.commit()

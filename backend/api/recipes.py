@@ -1,7 +1,7 @@
 from http.server import BaseHTTPRequestHandler
 import json
 from urllib.parse import urlparse, parse_qs
-from ._db import get_db_connection
+from ..database.connection import get_db_connection
 
 class handler(BaseHTTPRequestHandler):
     def do_GET(self):

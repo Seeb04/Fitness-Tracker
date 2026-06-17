@@ -1,7 +1,7 @@
 from http.server import BaseHTTPRequestHandler
 import json
 from urllib.parse import urlparse, parse_qs
-from ._db import get_db_connection
+from ..database.connection import get_db_connection
 
 class handler(BaseHTTPRequestHandler):
     def do_GET(self):
@@ -71,7 +71,6 @@ class handler(BaseHTTPRequestHandler):
 
             user_id = payload.get('user_id')
 
-            # Edge casing: Prevent negative values
             if int(payload['duration']) < 0 or int(payload['calories']) < 0:
                 return self.send_json_response(400, {"status": "error", "message": "Workout values cannot be negative"})
 

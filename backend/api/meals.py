@@ -1,7 +1,7 @@
 from http.server import BaseHTTPRequestHandler
 import json
 from urllib.parse import urlparse, parse_qs
-from ._db import get_db_connection
+from ..database.connection import get_db_connection
 
 class handler(BaseHTTPRequestHandler):
     def do_GET(self):
@@ -12,7 +12,6 @@ class handler(BaseHTTPRequestHandler):
             connection = get_db_connection()
             cursor = connection.cursor(dictionary=True)
             
-            # Fetch all meals for this user. Frontend filters by date if needed.
             cursor.execute("SELECT MealID, UserID, DATE_FORMAT(LogDate, '%Y-%m-%d') as LogDate, FoodItem, Calories, ProteinGrams, CarbsGrams, FatsGrams FROM Meals WHERE UserID = %s ORDER BY LogDate DESC", (user_id,))
             meals = cursor.fetchall()
             
@@ -31,7 +30,6 @@ class handler(BaseHTTPRequestHandler):
             payload = json.loads(self.rfile.read(content_length).decode('utf-8'))
             user_id = payload.get('user_id', 1)
 
-            # Edge casing: Prevent negative values
             if int(payload.get('calories', 0)) < 0 or int(payload.get('protein', 0)) < 0 or int(payload.get('carbs', 0)) < 0 or int(payload.get('fats', 0)) < 0:
                 return self.send_json_response(400, {"status": "error", "message": "Nutritional values cannot be negative"})
 

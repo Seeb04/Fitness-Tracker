@@ -1,7 +1,7 @@
 from http.server import BaseHTTPRequestHandler
 import json
 from urllib.parse import urlparse, parse_qs
-from ._db import get_db_connection
+from ..database.connection import get_db_connection
 
 def calculate_bmr(weight, height, age, gender):
     """Mifflin-St Jeor Equation"""
@@ -28,7 +28,6 @@ class handler(BaseHTTPRequestHandler):
             cursor = connection.cursor(dictionary=True)
             
             if user_id:
-                # get_user.py
                 query = "SELECT UserID, Username, Age, WeightKG, HeightCM, Gender, FitnessGoal, CalculatedBMR, TargetCalories FROM Users WHERE UserID = %s"
                 cursor.execute(query, (user_id,))
                 user = cursor.fetchone()
@@ -39,7 +38,6 @@ class handler(BaseHTTPRequestHandler):
                 else:
                     self.send_json_response(404, {"status": "error", "message": "User not found"})
             else:
-                # get_users.py
                 cursor.execute("SELECT UserID, Username FROM Users ORDER BY Username")
                 users = cursor.fetchall()
                 self.send_json_response(200, {"status": "success", "data": users})
@@ -63,7 +61,6 @@ class handler(BaseHTTPRequestHandler):
             cursor = connection.cursor(dictionary=True)
 
             if action == 'login':
-                # login.py
                 user_id = payload.get('user_id')
                 passcode = payload.get('passcode')
                 cursor.execute("SELECT UserID, Username FROM Users WHERE UserID = %s AND Passcode = %s", (user_id, passcode))
@@ -74,7 +71,6 @@ class handler(BaseHTTPRequestHandler):
                     self.send_json_response(200, {"status": "error", "message": "Incorrect passcode"})
             
             elif action == 'update_passcode':
-                # update_passcode.py
                 user_id = payload.get('user_id')
                 new_passcode = payload.get('new_passcode')
                 cursor.execute("UPDATE Users SET Passcode = %s WHERE UserID = %s", (new_passcode, user_id))
@@ -82,7 +78,6 @@ class handler(BaseHTTPRequestHandler):
                 self.send_json_response(200, {"status": "success"})
             
             else:
-                # Edge casing: Prevent negative values
                 age = int(payload.get('age', 0))
                 weight = float(payload.get('weight', 0))
                 height = float(payload.get('height', 0))
@@ -90,18 +85,15 @@ class handler(BaseHTTPRequestHandler):
                 if age < 0 or weight < 0 or height < 0:
                     return self.send_json_response(400, {"status": "error", "message": "Biometric values cannot be negative"})
 
-                # Calculate on backend
                 bmr = calculate_bmr(weight, height, age, payload['gender'])
                 target = calculate_target_calories(bmr, payload['goal'], payload.get('manualTarget'))
 
                 user_id = payload.get('user_id')
                 if user_id:
-                    # Update
                     query = "UPDATE Users SET Age = %s, WeightKG = %s, HeightCM = %s, Gender = %s, FitnessGoal = %s, CalculatedBMR = %s, TargetCalories = %s, Username = %s WHERE UserID = %s"
                     values = (age, weight, height, payload['gender'], payload['goal'], bmr, target, payload.get('username', 'User'), user_id)
                     msg = "Profile updated!"
                 else:
-                    # Create
                     query = "INSERT INTO Users (Username, Age, WeightKG, HeightCM, Gender, FitnessGoal, CalculatedBMR, TargetCalories, Passcode) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)"
                     values = (payload.get('username', 'New User'), age, weight, height, payload['gender'], payload['goal'], bmr, target, payload.get('passcode', '0000'))
                     msg = "New profile created!"
