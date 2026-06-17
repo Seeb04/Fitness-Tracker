@@ -55,27 +55,27 @@ const setupCustomDateListener = (inputId, selectId, reloadFn = null) => {
 setupCustomDateListener('weightDateCustom', 'weightDateSelect');
 setupCustomDateListener('mealDateCustom', 'mealDate', (val) => loadMeals(val));
 setupCustomDateListener('workoutDateCustom', 'workoutDate', (val) => {
-    selectedDate = val; 
-    loadWorkouts(); 
+    selectedDate = val;
+    loadWorkouts();
 });
 
 function quickLogWeightPrompt() {
     const weight = prompt(`Enter your weight for today (${formatFullDate(today)}):`);
     if (weight && !isNaN(weight)) {
         fetch('/api/weight', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: currentUserId, date: today, weight: parseFloat(weight) }) })
-        .then(res => res.json())
-        .then(data => {
-            if (data.status === "success") {
-                showToast("Weight logged!");
-                loadDashboardData();
-            } else {
-                showToast(data.message || "Failed to log weight", "error");
-            }
-        })
-        .catch(err => {
-            console.error("Error logging weight:", err);
-            showToast("Connection error", "error");
-        });
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === "success") {
+                    showToast("Weight logged!");
+                    loadDashboardData();
+                } else {
+                    showToast(data.message || "Failed to log weight", "error");
+                }
+            })
+            .catch(err => {
+                console.error("Error logging weight:", err);
+                showToast("Connection error", "error");
+            });
     }
 }
 
@@ -88,8 +88,8 @@ let selectedDate = today;
 let workoutHistory = [];
 let activeRoutine = null;
 
-let masterExercises = []; 
-let routineDayCount = 0; 
+let masterExercises = [];
+let routineDayCount = 0;
 let customRecipes = [];
 let masterUserList = [];
 
@@ -100,9 +100,9 @@ Chart.defaults.color = '#d4d4d8';
 Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
 
 const routineTemplates = {
-    'ppl': { name: "Classic PPL Split", days: [ { name: "Push Day", exercises: [ { name: "Barbell Bench Press", sets: 3, reps: "8-12" }, { name: "Incline Dumbbell Press", sets: 3, reps: "8-12" }, { name: "Overhead Press", sets: 3, reps: "10-12" }, { name: "Tricep Extensions", sets: 3, reps: "12-15" } ]}, { name: "Pull Day", exercises: [ { name: "Barbell Row", sets: 3, reps: "8-10" }, { name: "Lat Pulldown", sets: 3, reps: "10-12" }, { name: "Bicep Curls", sets: 3, reps: "12-15" } ]}, { name: "Leg Day", exercises: [ { name: "Barbell Squat", sets: 3, reps: "6-8" }, { name: "Romanian Deadlift", sets: 3, reps: "8-10" }, { name: "Lateral Raises", sets: 3, reps: "15-20" } ]} ] },
-    'upper_lower': { name: "Upper / Lower Protocol", days: [ { name: "Upper Body", exercises: [ { name: "Barbell Bench Press", sets: 4, reps: "6-8" }, { name: "Barbell Row", sets: 4, reps: "6-8" }, { name: "Overhead Press", sets: 3, reps: "8-10" }, { name: "Lat Pulldown", sets: 3, reps: "10-12" } ]}, { name: "Lower Body", exercises: [ { name: "Barbell Squat", sets: 4, reps: "5-8" }, { name: "Romanian Deadlift", sets: 3, reps: "8-10" }, { name: "Bicep Curls", sets: 3, reps: "10-12" }, { name: "Tricep Extensions", sets: 3, reps: "10-12" } ]} ] },
-    'full_body': { name: "Full Body Foundation", days: [ { name: "Full Body A", exercises: [ { name: "Barbell Squat", sets: 3, reps: "8-10" }, { name: "Barbell Bench Press", sets: 3, reps: "8-10" }, { name: "Barbell Row", sets: 3, reps: "8-10" }, { name: "Overhead Press", sets: 3, reps: "10-12" } ]} ] }
+    'ppl': { name: "Classic PPL Split", days: [{ name: "Push Day", exercises: [{ name: "Barbell Bench Press", sets: 3, reps: "8-12" }, { name: "Incline Dumbbell Press", sets: 3, reps: "8-12" }, { name: "Overhead Press", sets: 3, reps: "10-12" }, { name: "Tricep Extensions", sets: 3, reps: "12-15" }] }, { name: "Pull Day", exercises: [{ name: "Barbell Row", sets: 3, reps: "8-10" }, { name: "Lat Pulldown", sets: 3, reps: "10-12" }, { name: "Bicep Curls", sets: 3, reps: "12-15" }] }, { name: "Leg Day", exercises: [{ name: "Barbell Squat", sets: 3, reps: "6-8" }, { name: "Romanian Deadlift", sets: 3, reps: "8-10" }, { name: "Lateral Raises", sets: 3, reps: "15-20" }] }] },
+    'upper_lower': { name: "Upper / Lower Protocol", days: [{ name: "Upper Body", exercises: [{ name: "Barbell Bench Press", sets: 4, reps: "6-8" }, { name: "Barbell Row", sets: 4, reps: "6-8" }, { name: "Overhead Press", sets: 3, reps: "8-10" }, { name: "Lat Pulldown", sets: 3, reps: "10-12" }] }, { name: "Lower Body", exercises: [{ name: "Barbell Squat", sets: 4, reps: "5-8" }, { name: "Romanian Deadlift", sets: 3, reps: "8-10" }, { name: "Bicep Curls", sets: 3, reps: "10-12" }, { name: "Tricep Extensions", sets: 3, reps: "10-12" }] }] },
+    'full_body': { name: "Full Body Foundation", days: [{ name: "Full Body A", exercises: [{ name: "Barbell Squat", sets: 3, reps: "8-10" }, { name: "Barbell Bench Press", sets: 3, reps: "8-10" }, { name: "Barbell Row", sets: 3, reps: "8-10" }, { name: "Overhead Press", sets: 3, reps: "10-12" }] }] }
 };
 
 function formatFullDate(dateStr) {
@@ -125,9 +125,9 @@ function switchTab(tabId, el) {
 function switchView(viewId, el) {
     document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
     document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
-    const activeView = document.getElementById(viewId); 
+    const activeView = document.getElementById(viewId);
     activeView.classList.add('active');
-    const cards = activeView.querySelectorAll('.animate-in'); 
+    const cards = activeView.querySelectorAll('.animate-in');
     cards.forEach(card => { card.style.animation = 'none'; card.offsetHeight; card.style.animation = null; });
     el.classList.add('active');
     if (viewId === 'meals') loadMeals(selectedDate);
@@ -139,9 +139,9 @@ function updateNetDeficit() {
     const label = document.getElementById('netStatusLabel');
     const progressBar = document.getElementById('netDeficitProgressBar');
     const mathLabel = document.getElementById('netMathLabel');
-    
+
     display.innerText = `${Math.abs(remaining)} kcal`;
-    
+
     if (mathLabel) {
         mathLabel.innerText = `${userStats.target || 0} - ${dailyTotals.consumed || 0} + ${dailyTotals.burned || 0} = ${remaining}`;
     }
@@ -169,11 +169,11 @@ function updateNetDeficit() {
 function deleteEntry(id, type) {
     if (!confirm(`Are you sure you want to delete this ${type}?`)) return;
     fetch('/api/delete_entry', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: currentUserId, entry_id: id, type: type }) })
-    .then(() => {
-        showToast(`${type.charAt(0).toUpperCase() + type.slice(1)} removed`);
-        if (type === 'meal') loadMeals(selectedDate);
-        loadDashboardData();
-    });
+        .then(() => {
+            showToast(`${type.charAt(0).toUpperCase() + type.slice(1)} removed`);
+            if (type === 'meal') loadMeals(selectedDate);
+            loadDashboardData();
+        });
 }
 
 function togglePasscode(id) {
@@ -208,23 +208,23 @@ function login() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ user_id: matchedUser.UserID, passcode: passcode })
     })
-    .then(res => res.json())
-    .then(data => {
-        if (data.status === "success") {
-            currentUserId = data.data.UserID;
-            localStorage.setItem('selectedUserId', currentUserId);
-            document.getElementById('authOverlay').style.display = 'none';
-            document.getElementById('headerUsername').innerText = data.data.Username;
-            showToast("Welcome back, " + data.data.Username);
-            loadDashboardData();
-        } else {
-            showToast(data.message, "error");
-        }
-    })
-    .catch(err => {
-        console.error("Login Error:", err);
-        showToast("Connection error", "error");
-    });
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === "success") {
+                currentUserId = data.data.UserID;
+                localStorage.setItem('selectedUserId', currentUserId);
+                document.getElementById('authOverlay').style.display = 'none';
+                document.getElementById('headerUsername').innerText = data.data.Username;
+                showToast("Welcome back, " + data.data.Username);
+                loadDashboardData();
+            } else {
+                showToast(data.message, "error");
+            }
+        })
+        .catch(err => {
+            console.error("Login Error:", err);
+            showToast("Connection error", "error");
+        });
 }
 
 function signup() {
@@ -238,16 +238,16 @@ function signup() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(p)
     })
-    .then(res => res.json())
-    .then(data => {
-        if (data.status === "success") {
-            showToast("Profile created! Please login.");
-            toggleAuthView('login');
-            loadUserList(); // Refresh list after signup
-        } else {
-            showToast(data.message || "Signup failed", "error");
-        }
-    });
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === "success") {
+                showToast("Profile created! Please login.");
+                toggleAuthView('login');
+                loadUserList(); // Refresh list after signup
+            } else {
+                showToast(data.message || "Signup failed", "error");
+            }
+        });
 }
 
 function logout() {
@@ -265,12 +265,12 @@ function loadUserList() {
     return fetch('/api/users')
         .then(res => res.json())
         .then(data => {
-            if(data.status !== "success") {
+            if (data.status !== "success") {
                 console.error("API Error:", data.message);
                 return;
             }
             masterUserList = data.data || [];
-            
+
             if (currentUserId) {
                 const u = masterUserList.find(user => user.UserID === currentUserId);
                 if (u) document.getElementById('headerUsername').innerText = u.Username;
@@ -286,15 +286,15 @@ function loadUserList() {
         });
 }
 
-document.getElementById('btnNewUser').addEventListener('click', () => { 
-    currentUserId = null; localStorage.removeItem('selectedUserId'); 
-    document.getElementById('profileForm').reset(); switchView('profile', document.querySelector('.header-profile-btn')); 
+document.getElementById('btnNewUser').addEventListener('click', () => {
+    currentUserId = null; localStorage.removeItem('selectedUserId');
+    document.getElementById('profileForm').reset(); switchView('profile', document.querySelector('.header-profile-btn'));
 });
 
 function renderMacroChart() {
     const ctx = document.getElementById('macroChart').getContext('2d');
     if (macroChartInstance) macroChartInstance.destroy();
-    
+
     let dataArr = [dailyTotals.pro, dailyTotals.carb, dailyTotals.fat];
     let colors = ['#14b8a6', '#a1a1aa', '#f43f5e'];
     let isNoData = false;
@@ -302,15 +302,15 @@ function renderMacroChart() {
     let borderDash = [];
     let borderWidth = 0;
 
-    if (dailyTotals.pro === 0 && dailyTotals.carb === 0 && dailyTotals.fat === 0) { 
+    if (dailyTotals.pro === 0 && dailyTotals.carb === 0 && dailyTotals.fat === 0) {
         isNoData = true;
-        dataArr = [1, 1, 1]; 
-        colors = ['transparent', 'transparent', 'transparent']; 
+        dataArr = [1, 1, 1];
+        colors = ['transparent', 'transparent', 'transparent'];
         borderColors = ['rgba(255,255,255,0.15)', 'rgba(255,255,255,0.15)', 'rgba(255,255,255,0.15)'];
         borderWidth = 2;
         borderDash = [5, 5];
     }
-    
+
     const btnContainer = document.getElementById('macroEmptyBtnContainer');
     if (btnContainer) {
         btnContainer.style.display = isNoData ? 'block' : 'none';
@@ -325,13 +325,13 @@ function renderMacroChart() {
         type: 'doughnut',
         data: {
             labels: isNoData ? ['Protein (0g)', 'Carbs (0g)', 'Fats (0g)'] : [`Protein (${dailyTotals.pro}/${tPro}g)`, `Carbs (${dailyTotals.carb}/${tCarb}g)`, `Fats (${dailyTotals.fat}/${tFat}g)`],
-            datasets: [{ 
-                data: dataArr, 
-                backgroundColor: colors, 
+            datasets: [{
+                data: dataArr,
+                backgroundColor: colors,
                 borderColor: borderColors,
-                borderWidth: borderWidth, 
+                borderWidth: borderWidth,
                 borderDash: borderDash,
-                hoverOffset: 4 
+                hoverOffset: 4
             }]
         },
         options: { responsive: true, maintainAspectRatio: false, cutout: '75%', plugins: { legend: { position: 'bottom', labels: { padding: 20, usePointStyle: true, boxWidth: 8 } }, tooltip: { enabled: !isNoData } } }
@@ -341,7 +341,7 @@ function renderMacroChart() {
 function renderWeightChart(dates, weights) {
     const ctx = document.getElementById('weightChart').getContext('2d');
     if (weightChartInstance) weightChartInstance.destroy();
-    
+
     const dayLabels = dates.map(d => {
         const parts = d.split(', ');
         return parts[0].substring(0, 3);
@@ -357,10 +357,10 @@ function renderWeightChart(dates, weights) {
             labels: dayLabels,
             datasets: [{ label: 'Weight (kg)', data: weights, borderColor: '#14b8a6', backgroundColor: gradient, borderWidth: 3, fill: true, tension: 0.4, pointRadius: 4, pointHoverRadius: 6 }]
         },
-        options: { 
-            responsive: true, 
-            maintainAspectRatio: false, 
-            plugins: { 
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
                 legend: { display: false },
                 tooltip: {
                     callbacks: {
@@ -369,16 +369,16 @@ function renderWeightChart(dates, weights) {
                         }
                     }
                 }
-            }, 
-            scales: { 
-                x: { 
+            },
+            scales: {
+                x: {
                     grid: { display: false },
                     ticks: {
                         maxTicksLimit: 7
                     }
-                }, 
-                y: { grid: { color: 'rgba(255, 255, 255, 0.05)' } } 
-            } 
+                },
+                y: { grid: { color: 'rgba(255, 255, 255, 0.05)' } }
+            }
         }
     });
 }
@@ -387,39 +387,39 @@ function addCustomExercise() {
     const name = document.getElementById('newExName').value;
     const muscle = document.getElementById('newExMuscle').value;
     if (!name || !muscle) return showToast("Name and Muscle Group required", "error");
-    
+
     fetch('/api/workouts?action=add_exercise', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name, muscle_group: muscle })
     })
-    .then(res => res.json())
-    .then(data => {
-        if (data.status === "success") {
-            showToast("Exercise created!");
-            document.getElementById('newExName').value = '';
-            document.getElementById('newExMuscle').value = '';
-            fetchMasterExercises();
-        } else {
-            showToast(data.message, "error");
-        }
-    });
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === "success") {
+                showToast("Exercise created!");
+                document.getElementById('newExName').value = '';
+                document.getElementById('newExMuscle').value = '';
+                fetchMasterExercises();
+            } else {
+                showToast(data.message, "error");
+            }
+        });
 }
 
 function fetchMasterExercises() {
     fetch('/api/workouts?action=exercises')
-    .then(res => res.json())
-    .then(data => {
-        if(data.status === "success") {
-            masterExercises = data.data;
-        }
-    });
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === "success") {
+                masterExercises = data.data;
+            }
+        });
 }
 
 function addRoutineDay(defaultName = '') {
     routineDayCount++; const dayId = routineDayCount;
     const container = document.getElementById('routineDaysContainer');
-    
+
     const emptyState = container.querySelector('.architect-empty-state');
     if (emptyState) emptyState.remove();
 
@@ -446,7 +446,7 @@ function checkArchitectEmptyState() {
 function addExerciseToDay(dayId, exName = '', sets = '', reps = '') {
     const exContainer = document.getElementById(`exercises-for-day-${dayId}`);
     const exDiv = document.createElement('div'); exDiv.className = 'builder-exercise';
-    
+
     const groups = {};
     masterExercises.forEach(ex => {
         if (!groups[ex.MuscleGroup]) groups[ex.MuscleGroup] = [];
@@ -455,10 +455,10 @@ function addExerciseToDay(dayId, exName = '', sets = '', reps = '') {
 
     let options = '<option value="">Select Movement...</option>';
     let targetExId = '';
-    
+
     Object.keys(groups).sort().forEach(group => {
         options += `<optgroup label="${group}">`;
-        groups[group].sort((a,b) => a.Name.localeCompare(b.Name)).forEach(ex => {
+        groups[group].sort((a, b) => a.Name.localeCompare(b.Name)).forEach(ex => {
             options += `<option value="${ex.ExerciseID}">${ex.Name}</option>`;
             if (ex.Name === exName) targetExId = ex.ExerciseID;
         });
@@ -472,7 +472,7 @@ function addExerciseToDay(dayId, exName = '', sets = '', reps = '') {
     exContainer.appendChild(exDiv); if (targetExId) exContainer.lastElementChild.querySelector('.ex-id').value = targetExId;
 }
 
-document.getElementById('routineTemplateSelector').addEventListener('change', function(e) {
+document.getElementById('routineTemplateSelector').addEventListener('change', function (e) {
     const val = e.target.value; const container = document.getElementById('routineDaysContainer'); const nameInput = document.getElementById('routineName');
     container.innerHTML = ''; routineDayCount = 0; if (val === 'custom') { nameInput.value = ''; checkArchitectEmptyState(); return; }
     const tpl = routineTemplates[val]; nameInput.value = tpl.name;
@@ -480,42 +480,42 @@ document.getElementById('routineTemplateSelector').addEventListener('change', fu
     showToast("Template loaded");
 });
 
-document.getElementById('routineBuilderForm').addEventListener('submit', function(e) {
+document.getElementById('routineBuilderForm').addEventListener('submit', function (e) {
     e.preventDefault(); if (!currentUserId) return showToast("Select profile", "error");
     const name = document.getElementById('routineName').value; const days = [];
     document.querySelectorAll('.builder-day').forEach(dayEl => {
         const dayName = dayEl.querySelector('.day-name-input').value; const exercises = [];
-        dayEl.querySelectorAll('.builder-exercise').forEach(exEl => { 
-            exercises.push({ exercise_id: parseInt(exEl.querySelector('.ex-id').value), sets: parseInt(exEl.querySelector('.ex-sets').value), reps: exEl.querySelector('.ex-reps').value }); 
+        dayEl.querySelectorAll('.builder-exercise').forEach(exEl => {
+            exercises.push({ exercise_id: parseInt(exEl.querySelector('.ex-id').value), sets: parseInt(exEl.querySelector('.ex-sets').value), reps: exEl.querySelector('.ex-reps').value });
         });
-        if(exercises.length > 0) days.push({ day_name: dayName, exercises: exercises });
+        if (exercises.length > 0) days.push({ day_name: dayName, exercises: exercises });
     });
     fetch('/api/routines', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: currentUserId, routine_name: name, days: days }) })
-    .then(res => res.json())
-    .then(data => {
-        if (data.status === "success") {
-            showToast("Protocol activated!");
-            loadDashboardWidget();
-        } else {
-            showToast(data.message || "Failed to save protocol", "error");
-        }
-    })
-    .catch(err => showToast("Connection error", "error"));
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === "success") {
+                showToast("Protocol activated!");
+                loadDashboardWidget();
+            } else {
+                showToast(data.message || "Failed to save protocol", "error");
+            }
+        })
+        .catch(err => showToast("Connection error", "error"));
 });
 
 function quickLogWorkout(dayName) {
     const p = { user_id: currentUserId, date: today, category: dayName, duration: 60, calories: 300 };
     fetch('/api/workouts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p) })
-    .then(res => res.json())
-    .then(data => {
-        if (data.status === "success") {
-            showToast(`${dayName} logged!`);
-            loadDashboardData();
-        } else {
-            showToast(data.message || "Failed to log workout", "error");
-        }
-    })
-    .catch(err => showToast("Connection error", "error"));
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === "success") {
+                showToast(`${dayName} logged!`);
+                loadDashboardData();
+            } else {
+                showToast(data.message || "Failed to log workout", "error");
+            }
+        })
+        .catch(err => showToast("Connection error", "error"));
 }
 
 function loadDashboardWidget() {
@@ -523,11 +523,11 @@ function loadDashboardWidget() {
     const workoutCatSelect = document.getElementById('workoutCategory');
     workoutCatSelect.innerHTML = '<option value="Rest Day">Rest Day</option>';
     fetch(`/api/routines?user_id=${currentUserId}`).then(res => res.json()).then(data => {
-        if(data.status === "success" && data.data) {
+        if (data.status === "success" && data.data) {
             activeRoutine = data.data;
             const r = data.data; document.getElementById('routineWidgetTitle').innerText = `Active Protocol: ${r.RoutineName}`;
             r.days.forEach(day => { workoutCatSelect.innerHTML += `<option value="${day.DayName}">${day.DayName}</option>`; });
-            
+
             document.getElementById('routineName').value = r.RoutineName;
             const container = document.getElementById('routineDaysContainer');
             container.innerHTML = '';
@@ -552,7 +552,7 @@ function loadDashboardWidget() {
                 const s = r.days[nextDayIndex];
                 workoutCatSelect.value = s.DayName;
                 workoutCatSelect.dispatchEvent(new Event('change'));
-                
+
                 let html = `<h3>${s.DayName}</h3>`;
                 s.exercises.forEach(ex => { html += `<div class="routine-item"><strong>${ex.ExerciseName}</strong><br>${ex.TargetSets} x ${ex.TargetReps}</div>`; });
                 html += `<button onclick="quickLogWorkout('${s.DayName}')" style="margin-top: 1rem; background: var(--primary); color: white;">Quick Log Session</button>`;
@@ -562,7 +562,7 @@ function loadDashboardWidget() {
     });
 }
 
-document.getElementById('workoutCategory').addEventListener('change', function(e) {
+document.getElementById('workoutCategory').addEventListener('change', function (e) {
     const val = e.target.value;
     const container = document.getElementById('trainingExercises');
     container.innerHTML = '';
@@ -598,7 +598,7 @@ function loadRecipes() {
     });
 }
 
-document.getElementById('savedRecipeSelector').addEventListener('change', function(e) {
+document.getElementById('savedRecipeSelector').addEventListener('change', function (e) {
     const val = e.target.value;
     if (!val) return;
 
@@ -624,88 +624,88 @@ document.getElementById('savedRecipeSelector').addEventListener('change', functi
     }
 });
 
-document.getElementById('btnSaveAsRecipe').addEventListener('click', function() {
+document.getElementById('btnSaveAsRecipe').addEventListener('click', function () {
     const name = document.getElementById('foodItem').value; const cals = document.getElementById('mealCals').value;
     if (!name || !cals) return showToast("Name and Calories required", "error");
     const payload = { user_id: currentUserId, recipe_name: name, calories: parseInt(cals), protein: parseInt(document.getElementById('mealProtein').value || 0), carbs: parseInt(document.getElementById('mealCarbs').value || 0), fats: parseInt(document.getElementById('mealFats').value || 0) };
     fetch('/api/recipes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
-    .then(res => res.json())
-    .then(data => {
-        if (data.status === "success") {
-            showToast("Recipe saved");
-            loadRecipes();
-        } else {
-            showToast(data.message || "Failed to save recipe", "error");
-        }
-    })
-    .catch(err => showToast("Connection error", "error"));
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === "success") {
+                showToast("Recipe saved");
+                loadRecipes();
+            } else {
+                showToast(data.message || "Failed to save recipe", "error");
+            }
+        })
+        .catch(err => showToast("Connection error", "error"));
 });
 
-document.getElementById('weightForm').addEventListener('submit', function(e) {
-    e.preventDefault(); 
+document.getElementById('weightForm').addEventListener('submit', function (e) {
+    e.preventDefault();
     const val = document.getElementById('logWeightVal').value;
     const date = document.getElementById('weightDateSelect').value;
     fetch('/api/weight', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: currentUserId, date: date, weight: parseFloat(val) }) })
-    .then(res => res.json())
-    .then(data => {
-        if (data.status === "success") {
-            showToast("Weight logged");
-            loadDashboardData();
-        } else {
-            showToast(data.message || "Failed to log weight", "error");
-        }
-    })
-    .catch(err => showToast("Connection error", "error"));
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === "success") {
+                showToast("Weight logged");
+                loadDashboardData();
+            } else {
+                showToast(data.message || "Failed to log weight", "error");
+            }
+        })
+        .catch(err => showToast("Connection error", "error"));
 });
 
 function loadWeightHistory() {
     if (!currentUserId) return;
     const range = document.getElementById('weightRangeSelector').value;
     fetch(`/api/weight?user_id=${currentUserId}&days=${range}`).then(res => res.json()).then(data => {
-        if(data.status === "success") { 
+        if (data.status === "success") {
             const labels = data.data.map(w => formatFullDate(w.LogDate)).reverse();
             const weights = data.data.map(w => w.WeightKG).reverse();
-            renderWeightChart(labels, weights); 
+            renderWeightChart(labels, weights);
         }
     });
 }
 
-document.getElementById('profileForm').addEventListener('submit', function(e) {
+document.getElementById('profileForm').addEventListener('submit', function (e) {
     e.preventDefault(); const getVal = (id) => document.getElementById(id).value || document.getElementById(id).placeholder;
     const p = { user_id: currentUserId, username: getVal('username'), age: parseInt(getVal('userAge')), weight: parseFloat(getVal('userWeight')), height: parseFloat(getVal('userHeight')), gender: document.getElementById('userGender').value, goal: document.getElementById('userGoal').value, manualTarget: document.getElementById('manualTarget').value };
     fetch('/api/users', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p) }).then(() => { showToast("Profile synced"); loadUserList(); });
 });
 
-document.getElementById('mealForm').addEventListener('submit', function(e) {
+document.getElementById('mealForm').addEventListener('submit', function (e) {
     e.preventDefault(); const p = { user_id: currentUserId, date: document.getElementById('mealDate').value, food: document.getElementById('foodItem').value, calories: parseInt(document.getElementById('mealCals').value || 0), protein: parseInt(document.getElementById('mealProtein').value || 0), carbs: parseInt(document.getElementById('mealCarbs').value || 0), fats: parseInt(document.getElementById('mealFats').value || 0) };
     fetch('/api/meals', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p) })
-    .then(res => res.json())
-    .then(data => {
-        if (data.status === "success") {
-            showToast("Nutrition logged");
-            selectedDate = p.date;
-            loadMeals(selectedDate);
-            loadDashboardData();
-        } else {
-            showToast(data.message || "Failed to log nutrition", "error");
-        }
-    })
-    .catch(err => showToast("Connection error", "error"));
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === "success") {
+                showToast("Nutrition logged");
+                selectedDate = p.date;
+                loadMeals(selectedDate);
+                loadDashboardData();
+            } else {
+                showToast(data.message || "Failed to log nutrition", "error");
+            }
+        })
+        .catch(err => showToast("Connection error", "error"));
 });
 
-document.getElementById('workoutForm').addEventListener('submit', function(e) {
+document.getElementById('workoutForm').addEventListener('submit', function (e) {
     e.preventDefault(); const p = { user_id: currentUserId, date: document.getElementById('workoutDate').value, category: document.getElementById('workoutCategory').value, duration: parseInt(document.getElementById('workoutDuration').value || 0), calories: parseInt(document.getElementById('workoutCals').value || 0) };
     fetch('/api/workouts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p) })
-    .then(res => res.json())
-    .then(data => {
-        if (data.status === "success") {
-            showToast("Activity logged");
-            loadDashboardData();
-        } else {
-            showToast(data.message || "Failed to log activity", "error");
-        }
-    })
-    .catch(err => showToast("Connection error", "error"));
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === "success") {
+                showToast("Activity logged");
+                loadDashboardData();
+            } else {
+                showToast(data.message || "Failed to log activity", "error");
+            }
+        })
+        .catch(err => showToast("Connection error", "error"));
 });
 
 function loadMeals(targetDate = null) {
@@ -713,9 +713,9 @@ function loadMeals(targetDate = null) {
     selectedDate = targetDate || today;
     document.getElementById('intakeHeader').querySelector('span').innerText = selectedDate === today ? "Today's Intake" : `Intake for ${formatFullDate(selectedDate)}`;
     fetch(`/api/meals?user_id=${currentUserId}&days=30`).then(res => res.json()).then(data => {
-        const tbody = document.getElementById('mealTableBody'); tbody.innerHTML = ''; 
+        const tbody = document.getElementById('mealTableBody'); tbody.innerHTML = '';
         if (selectedDate === today) { dailyTotals.consumed = 0; dailyTotals.pro = 0; dailyTotals.carb = 0; dailyTotals.fat = 0; }
-        if(data.status === "success" && data.data) {
+        if (data.status === "success" && data.data) {
             const meals = data.data;
             meals.filter(m => m.LogDate === selectedDate).forEach(m => {
                 if (selectedDate === today) { dailyTotals.consumed += m.Calories; dailyTotals.pro += m.ProteinGrams; dailyTotals.carb += m.CarbsGrams; dailyTotals.fat += m.FatsGrams; }
@@ -737,7 +737,7 @@ function loadMeals(targetDate = null) {
                     seen.add(m.FoodItem);
                     uniqueMeals.push(m);
                     const opt = document.createElement('option');
-                    opt.value = `recent-${m.MealID}`; 
+                    opt.value = `recent-${m.MealID}`;
                     opt.dataset.mealData = JSON.stringify(m);
                     opt.innerText = `${m.FoodItem} (${m.Calories} kcal)`;
                     recentGroup.appendChild(opt);
@@ -745,7 +745,7 @@ function loadMeals(targetDate = null) {
             });
 
             renderWeeklyChart(meals); renderLoggedDays(meals);
-        } 
+        }
         if (selectedDate === today) { updateNetDeficit(); renderMacroChart(); }
     });
 }
@@ -765,21 +765,21 @@ function renderWeeklyChart(allMeals) {
     weeklyCalsChartInstance = new Chart(ctx, {
         type: 'bar',
         data: {
-            labels: last7.map(d => { const [y,m,day]=d.split('-').map(Number); return new Date(y,m-1,day).toLocaleDateString('en-GB',{weekday:'short'}); }),
+            labels: last7.map(d => { const [y, m, day] = d.split('-').map(Number); return new Date(y, m - 1, day).toLocaleDateString('en-GB', { weekday: 'short' }); }),
             datasets: [
                 { label: 'Calories', data: last7.map(d => totals[d]), backgroundColor: last7.map(d => d === today ? '#14b8a6' : 'rgba(20, 184, 166, 0.3)'), borderRadius: 6, order: 2 },
                 { label: 'Daily Target', data: last7.map(() => target), type: 'line', borderColor: 'rgba(255, 255, 255, 0.2)', borderDash: [5, 5], borderWidth: 1, pointRadius: 0, fill: false, order: 1 }
             ]
         },
-        options: { 
-            responsive: true, 
-            maintainAspectRatio: false, 
-            plugins: { legend: { display: false } }, 
-            scales: { 
-                x: { grid: { display: false } }, 
-                y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' } } 
-            }, 
-            onClick: (e, el) => { if (el.length > 0) loadMeals(last7[el[0].index]); } 
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { grid: { display: false } },
+                y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' } }
+            },
+            onClick: (e, el) => { if (el.length > 0) loadMeals(last7[el[0].index]); }
         }
     });
 }
@@ -790,9 +790,9 @@ function toggleProfileDropdown(e) {
 }
 
 document.getElementById('btnToggleHistory').addEventListener('click', (e) => { e.stopPropagation(); const d = document.getElementById('loggedDaysDropdown'); d.style.display = d.style.display === 'none' ? 'block' : 'none'; });
-document.addEventListener('click', () => { 
-    const d = document.getElementById('loggedDaysDropdown'); if(d) d.style.display = 'none'; 
-    const p = document.querySelector('.dropdown-content'); if(p) p.classList.remove('show');
+document.addEventListener('click', () => {
+    const d = document.getElementById('loggedDaysDropdown'); if (d) d.style.display = 'none';
+    const p = document.querySelector('.dropdown-content'); if (p) p.classList.remove('show');
 });
 document.getElementById('loggedDaysDropdown').addEventListener('click', (e) => e.stopPropagation());
 
@@ -809,13 +809,13 @@ function loadWorkouts(days = null) {
     const url = `/api/workouts?user_id=${currentUserId}${days ? `&days=${days}` : ''}`;
     return fetch(url).then(res => res.json()).then(data => {
         const tbody = document.getElementById('workoutTableBody'); tbody.innerHTML = ''; if (!days) dailyTotals.burned = 0;
-        if(data.status === "success" && data.data) {
+        if (data.status === "success" && data.data) {
             if (!days) workoutHistory = data.data;
-            data.data.forEach(w => { 
-                if (!days && w.LogDate === today) dailyTotals.burned += w.CaloriesBurned; 
-                tbody.innerHTML += `<tr><td>${formatFullDate(w.LogDate)}</td><td>${w.WorkoutCategory}</td><td>${w.DurationMinutes}m</td><td>${w.CaloriesBurned}</td><td><button class="btn-delete" onclick="deleteEntry(${w.WorkoutID}, 'workout')">Delete</button></td></tr>`; 
+            data.data.forEach(w => {
+                if (!days && w.LogDate === today) dailyTotals.burned += w.CaloriesBurned;
+                tbody.innerHTML += `<tr><td>${formatFullDate(w.LogDate)}</td><td>${w.WorkoutCategory}</td><td>${w.DurationMinutes}m</td><td>${w.CaloriesBurned}</td><td><button class="btn-delete" onclick="deleteEntry(${w.WorkoutID}, 'workout')">Delete</button></td></tr>`;
             });
-        } 
+        }
         updateNetDeficit();
         return data;
     });
@@ -825,25 +825,25 @@ async function loadDashboardData() {
     if (!currentUserId) return;
     const res = await fetch(`/api/users?user_id=${currentUserId}`);
     const data = await res.json();
-    if(data.status === "success") {
+    if (data.status === "success") {
         const u = data.data; userStats.bmr = u.CalculatedBMR; userStats.target = u.TargetCalories; userStats.goal = u.FitnessGoal;
-        document.getElementById('displayGoal').innerText = u.FitnessGoal || "---"; 
-        document.getElementById('displayBMR').innerText = (u.CalculatedBMR || 0) + " kcal"; 
+        document.getElementById('displayGoal').innerText = u.FitnessGoal || "---";
+        document.getElementById('displayBMR').innerText = (u.CalculatedBMR || 0) + " kcal";
         document.getElementById('displayMaintenance').innerText = Math.round((u.CalculatedBMR || 0) * 1.2) + " kcal";
         document.getElementById('displayTarget').innerText = (u.TargetCalories || 0) + " kcal";
-        document.getElementById('username').value = u.Username || ""; document.getElementById('userAge').value = u.Age || ""; 
-        document.getElementById('userWeight').value = u.WeightKG || ""; document.getElementById('userHeight').value = u.HeightCM || ""; 
-        document.getElementById('userGender').value = u.Gender || "M"; document.getElementById('userGoal').value = u.FitnessGoal || "Maintain"; 
+        document.getElementById('username').value = u.Username || ""; document.getElementById('userAge').value = u.Age || "";
+        document.getElementById('userWeight').value = u.WeightKG || ""; document.getElementById('userHeight').value = u.HeightCM || "";
+        document.getElementById('userGender').value = u.Gender || "M"; document.getElementById('userGoal').value = u.FitnessGoal || "Maintain";
         document.getElementById('manualTarget').value = u.ManualCalorieTarget || ""; document.getElementById('logWeightVal').value = u.WeightKG || "";
-        if (u.WeightKG && u.HeightCM) { 
-            const bmi = (u.WeightKG / ((u.HeightCM / 100) ** 2)).toFixed(1); document.getElementById('displayBMIVal').innerText = bmi; 
+        if (u.WeightKG && u.HeightCM) {
+            const bmi = (u.WeightKG / ((u.HeightCM / 100) ** 2)).toFixed(1); document.getElementById('displayBMIVal').innerText = bmi;
             let s = "Normal", c = "var(--success)"; if (bmi < 18.5) { s = "Underweight"; c = "var(--text-muted)"; } else if (bmi >= 25 && bmi < 29.9) { s = "Overweight"; c = "orange"; } else if (bmi >= 30) { s = "Obese"; c = "var(--danger)"; }
             document.getElementById('bmiTooltip').innerText = s; document.getElementById('bmiTooltip').style.color = c;
         }
-        loadMeals(selectedDate); 
-        await loadWorkouts(); 
-        loadWeightHistory(); 
-        loadDashboardWidget(); 
+        loadMeals(selectedDate);
+        await loadWorkouts();
+        loadWeightHistory();
+        loadDashboardWidget();
         loadRecipes();
     }
 }

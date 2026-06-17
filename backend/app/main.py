@@ -21,8 +21,8 @@ class MainHandler(BaseHTTPRequestHandler):
         if path.startswith('/api/'):
             module_name = path.replace('/api/', '')
             try:
-                # Dynamically import the handler module from the api package
-                module = importlib.import_module(f'fitness_tracker.backend.api.{module_name}')
+                # Dynamically import the handler module from the api routing package
+                module = importlib.import_module(f'fitness_tracker.backend.api.routing.{module_name}')
                 # Instantiate the handler class from the module
                 # We need to pass the request and other info to the sub-handler
                 handler_inst = module.handler(self.request, self.client_address, self.server)
